@@ -19,7 +19,14 @@ const ARCHIVE = `rafiki-${TRIPLE}.tar.xz`;
 /** Serves a fake release laid out like the real ones on GitHub. */
 class FakeReleaseServer {
   readonly files = new Map<string, Buffer>();
+  latest = "0.4.1";
   readonly #server = http.createServer((request, response) => {
+    if (request.url === "/releases/latest") {
+      response.writeHead(302, { location: `${this.url}/releases/tag/${this.latest}` }).end();
+
+      return;
+    }
+
     const body = this.files.get(request.url ?? "");
     response.writeHead(body ? 200 : 404).end(body ?? "Not Found");
   });
@@ -69,8 +76,7 @@ describe("ServerInstaller", { skip: process.platform === "win32" }, () => {
       storageDirectory,
       platform: "darwin",
       arch: "arm64",
-      apiUrl: `${server.url}/api`,
-      downloadUrl: `${server.url}/download`,
+      releasesUrl: `${server.url}/releases`,
     });
 
   before(async () => {
@@ -79,11 +85,9 @@ describe("ServerInstaller", { skip: process.platform === "win32" }, () => {
 
     for (const version of ["0.4.0", "0.4.1"]) {
       const archive = await releaseArchive(`#!/bin/sh\necho "rafiki ${version}"\n`);
-      server.files.set(`/download/${version}/${ARCHIVE}`, archive);
-      server.files.set(`/download/${version}/${ARCHIVE}.sha256`, checksum(archive));
+      server.files.set(`/releases/download/${version}/${ARCHIVE}`, archive);
+      server.files.set(`/releases/download/${version}/${ARCHIVE}.sha256`, checksum(archive));
     }
-
-    server.files.set("/api/releases/latest", Buffer.from(JSON.stringify({ tag_name: "0.4.1" })));
   });
 
   after(async () => {
@@ -91,8 +95,18 @@ describe("ServerInstaller", { skip: process.platform === "win32" }, () => {
     await fs.rm(storageDirectory, { recursive: true, force: true });
   });
 
-  it("reads the latest release tag", async () => {
+  it("reads the latest release from where it redirects", async () => {
     assert.equal(await installer().latestRelease(), "0.4.1");
+  });
+
+  it("refuses a redirect that isn't to a release", async () => {
+    server.latest = "not-a-version";
+
+    try {
+      await assert.rejects(installer().latestRelease(), InstallError);
+    } finally {
+      server.latest = "0.4.1";
+    }
   });
 
   it("installs a runnable binary and finds it again", async () => {
@@ -114,8 +128,8 @@ describe("ServerInstaller", { skip: process.platform === "win32" }, () => {
 
   it("refuses an archive that doesn't match its checksum", async () => {
     const archive = await releaseArchive("#!/bin/sh\necho tampered\n");
-    server.files.set(`/download/9.9.9/${ARCHIVE}`, archive);
-    server.files.set(`/download/9.9.9/${ARCHIVE}.sha256`, checksum(Buffer.from("other")));
+    server.files.set(`/releases/download/9.9.9/${ARCHIVE}`, archive);
+    server.files.set(`/releases/download/9.9.9/${ARCHIVE}.sha256`, checksum(Buffer.from("other")));
 
     await assert.rejects(installer().install("9.9.9"), InstallError);
     assert.equal(await installer().isInstalled("9.9.9"), false);

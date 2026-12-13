@@ -25,7 +25,8 @@ export function activate(context: vscode.ExtensionContext): RafikiApi {
     context.subscriptions.push(fallbackLanguage);
   }
 
-  const start = async (): Promise<void> => {
+  /** Start the servers, returning why they couldn't start after telling the user. */
+  const start = async (): Promise<Error | undefined> => {
     status.busy = true;
 
     try {
@@ -34,8 +35,13 @@ export function activate(context: vscode.ExtensionContext): RafikiApi {
       status.text = await binary.version(resolved);
       status.detail = resolved.managed ? "Downloaded by the extension" : resolved.path;
       status.severity = vscode.LanguageStatusSeverity.Information;
+
+      return undefined;
     } catch (error) {
-      reportStartFailure(log, status, error);
+      const failure = error instanceof Error ? error : new Error(String(error));
+      reportStartFailure(log, status, failure);
+
+      return failure;
     } finally {
       status.busy = false;
     }
@@ -95,7 +101,15 @@ export function activate(context: vscode.ExtensionContext): RafikiApi {
     watchConfigFiles(clients),
   );
 
-  const ready = start().then(() => update(false));
+  const ready = start().then(async (failure) => {
+    if (failure) {
+      throw failure;
+    }
+
+    await update(false);
+  });
+  // Failures are already shown to the user, so only a caller of `ready` needs to see them.
+  ready.catch(() => undefined);
 
   return { ready };
 }
@@ -122,9 +136,9 @@ function watchConfigFiles(clients: ClientManager): vscode.Disposable {
 function reportStartFailure(
   log: vscode.LogOutputChannel,
   status: vscode.LanguageStatusItem,
-  error: unknown,
+  error: Error,
 ): void {
-  const message = `Failed to start rafiki: ${error instanceof Error ? error.message : String(error)}`;
+  const message = `Failed to start rafiki: ${error.message}`;
   log.error(message);
   status.text = "rafiki failed to start";
   status.severity = vscode.LanguageStatusSeverity.Error;

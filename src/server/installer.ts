@@ -21,8 +21,8 @@ export interface InstallerOptions {
   storageDirectory: string;
   platform?: NodeJS.Platform;
   arch?: string;
-  apiUrl?: string;
-  downloadUrl?: string;
+  /** The repository's releases page, which also serves the downloads below it. */
+  releasesUrl?: string;
   signal?: AbortSignal;
 }
 
@@ -38,16 +38,14 @@ export class ServerInstaller {
   readonly platform: NodeJS.Platform;
   readonly #storageDirectory: string;
   readonly #arch: string;
-  readonly #apiUrl: string;
-  readonly #downloadUrl: string;
+  readonly #releasesUrl: string;
   readonly #signal: AbortSignal | undefined;
 
   constructor(options: InstallerOptions) {
     this.#storageDirectory = options.storageDirectory;
     this.platform = options.platform ?? process.platform;
     this.#arch = options.arch ?? process.arch;
-    this.#apiUrl = options.apiUrl ?? `https://api.github.com/repos/${REPOSITORY}`;
-    this.#downloadUrl = options.downloadUrl ?? `https://github.com/${REPOSITORY}/releases/download`;
+    this.#releasesUrl = options.releasesUrl ?? `https://github.com/${REPOSITORY}/releases`;
     this.#signal = options.signal;
   }
 
@@ -88,20 +86,25 @@ export class ServerInstaller {
     return newestVersion(installed);
   }
 
-  /** The version of the latest published release. */
+  /**
+   * The version of the latest published release, read from where `releases/latest` redirects. The
+   * GitHub API would say the same but allows only 60 unauthenticated requests an hour per IP, which
+   * a shared office or CI address runs out of.
+   */
   async latestRelease(): Promise<string> {
-    const response = await this.#fetch(`${this.#apiUrl}/releases/latest`, {
-      accept: "application/vnd.github+json",
-      "x-github-api-version": "2022-11-28",
+    const url = `${this.#releasesUrl}/latest`;
+    const response = await fetch(url, {
+      headers: { "user-agent": "rafiki-vscode" },
+      redirect: "manual",
+      ...(this.#signal && { signal: this.#signal }),
     });
-    const release: unknown = await response.json();
-    const tag =
-      typeof release === "object" && release !== null && "tag_name" in release
-        ? release.tag_name
-        : undefined;
+    const location = response.headers.get("location");
+    const tag = location?.split("/").at(-1);
 
-    if (typeof tag !== "string" || !parseVersion(tag)) {
-      throw new InstallError(`unexpected latest release tag: ${String(tag)}`);
+    if (response.status < 300 || response.status >= 400 || !tag || !parseVersion(tag)) {
+      throw new InstallError(
+        `GET ${url} didn't redirect to a release: ${response.status} ${String(location)}`,
+      );
     }
 
     return tag.replace(/^v/, "");
@@ -117,7 +120,7 @@ export class ServerInstaller {
     }
 
     const archive = archiveName(triple);
-    const archiveUrl = `${this.#downloadUrl}/${version}/${archive}`;
+    const archiveUrl = `${this.#releasesUrl}/download/${version}/${archive}`;
     const [archiveBytes, checksumText] = await Promise.all([
       this.#fetch(archiveUrl).then(async (response) => Buffer.from(await response.arrayBuffer())),
       this.#fetch(`${archiveUrl}.sha256`).then((response) => response.text()),
@@ -195,9 +198,9 @@ export class ServerInstaller {
     }
   }
 
-  async #fetch(url: string, headers: Record<string, string> = {}): Promise<Response> {
+  async #fetch(url: string): Promise<Response> {
     const response = await fetch(url, {
-      headers: { "user-agent": "rafiki-vscode", ...headers },
+      headers: { "user-agent": "rafiki-vscode" },
       ...(this.#signal && { signal: this.#signal }),
     });
 
