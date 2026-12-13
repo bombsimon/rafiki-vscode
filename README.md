@@ -1,7 +1,6 @@
 # rafiki for VS Code
 
-Formatting and linting for Monkey C, powered by the language server in
-[rafiki](https://bombsimon.github.io/monkey-c-rs/).
+Formatting and linting for Monkey C, powered by the language server in [rafiki].
 
 - Lint findings and syntax errors as you type, tagged with their rule name.
   Code that does nothing, like an unused variable, is drawn faded.
@@ -10,23 +9,21 @@ Formatting and linting for Monkey C, powered by the language server in
   `rafiki: ignore` comment.
 - Fix all safe findings at once with `source.fixAll`, for example on save.
 
-The extension is meant to run next to
-[Garmin's Monkey C extension](https://marketplace.visualstudio.com/items?itemName=garmin.monkey-c),
+The extension is meant to run next to [Garmin's Monkey C extension][garmin],
 which provides syntax highlighting, building and code navigation, and next to
-[Prettier Monkey C](https://marketplace.visualstudio.com/items?itemName=markw65.prettier-extension-monkeyc)
-if you use its optimizer. Neither is required.
+[Prettier Monkey C][prettier-monkeyc] if you use its optimizer. Neither is
+required.
 
 ## Getting started
 
 Install the extension and open a `.mc` file. The first time, the extension
-downloads the latest `rafiki` release for your platform from
-[GitHub](https://github.com/bombsimon/monkey-c-rs/releases), checks its
-SHA-256 checksum and keeps it in the extension's own storage. It then looks for
-a new release once a day. Nothing has to be installed or added to your `PATH`.
+downloads the latest `rafiki` release for your platform from [GitHub][releases],
+checks its SHA-256 checksum and keeps it in the extension's own storage. It then
+looks for a new release once a day. Nothing has to be installed or added to
+your `PATH`.
 
 The language server reads the same `rafiki.toml` as the command line, found
-from the root of each workspace folder. See
-[Configuration](https://bombsimon.github.io/monkey-c-rs/configuration/).
+from the root of each workspace folder. See [Configuration][configuration].
 
 ## Formatting
 
@@ -131,9 +128,15 @@ then publishes to the Visual Studio Marketplace and Open VSX and attaches the
 `.vsix` to a GitHub release. Publishing uses trusted publishing, so no token is
 stored in the repository. Set it up once:
 
-1. **Visual Studio Marketplace**: in the publisher's
-   [management page](https://marketplace.visualstudio.com/manage), open
-   **Trusted Publishing**, select **Create** and enter this repository and the
-   workflow file `publish.yml`.
+1. **Visual Studio Marketplace**: in the publisher's [management page][manage],
+   open **Trusted Publishing**, select **Create** and enter this repository and
+   the workflow file `publish.yml`.
 2. **Open VSX**: create the `ssawert` namespace and add a trusted publisher
    for this repository and `publish.yml` under your account settings.
+
+[configuration]: https://bombsimon.github.io/monkey-c-rs/configuration/
+[garmin]: https://marketplace.visualstudio.com/items?itemName=garmin.monkey-c
+[manage]: https://marketplace.visualstudio.com/manage
+[prettier-monkeyc]: https://marketplace.visualstudio.com/items?itemName=markw65.prettier-extension-monkeyc
+[rafiki]: https://bombsimon.github.io/monkey-c-rs/
+[releases]: https://github.com/bombsimon/monkey-c-rs/releases
