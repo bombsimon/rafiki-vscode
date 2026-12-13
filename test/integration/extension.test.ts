@@ -35,6 +35,33 @@ async function diagnosticsFor(uri: vscode.Uri): Promise<vscode.Diagnostic[]> {
   });
 }
 
+/**
+ * The code actions of `kind` for `range`. VS Code cancels the request when any extension registers
+ * a code action provider meanwhile, which built-in extensions activating late can do, so a
+ * cancelled request is retried.
+ */
+async function codeActions(
+  uri: vscode.Uri,
+  range: vscode.Range,
+  kind: vscode.CodeActionKind,
+): Promise<vscode.CodeAction[]> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await vscode.commands.executeCommand<vscode.CodeAction[]>(
+        "vscode.executeCodeActionProvider",
+        uri,
+        range,
+        kind.value,
+      );
+    } catch (error) {
+      // Errors cross from the main process by name, so this matches `CancellationError` too.
+      if (!(error instanceof Error && error.name === "Canceled") || attempt === 3) {
+        throw error;
+      }
+    }
+  }
+}
+
 /** The document's text with `edits` applied, leaving the document itself untouched. */
 function applyEdits(document: vscode.TextDocument, edits: vscode.TextEdit[]): string {
   const text = document.getText();
@@ -105,11 +132,10 @@ suite("rafiki", () => {
 
   test("offers fixing every finding at once", async () => {
     await diagnosticsFor(document.uri);
-    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      "vscode.executeCodeActionProvider",
+    const actions = await codeActions(
       document.uri,
       new vscode.Range(0, 0, 0, 0),
-      vscode.CodeActionKind.SourceFixAll.value,
+      vscode.CodeActionKind.SourceFixAll,
     );
 
     assert.deepEqual(
@@ -122,12 +148,7 @@ suite("rafiki", () => {
     const [finding] = await diagnosticsFor(document.uri);
     assert.ok(finding);
 
-    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      "vscode.executeCodeActionProvider",
-      document.uri,
-      finding.range,
-      vscode.CodeActionKind.QuickFix.value,
-    );
+    const actions = await codeActions(document.uri, finding.range, vscode.CodeActionKind.QuickFix);
     const titles = actions.map((action) => action.title);
 
     assert.ok(
