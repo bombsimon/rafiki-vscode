@@ -30,19 +30,26 @@ from the root of each workspace folder. See [Configuration][configuration].
 The extension makes itself the default formatter for Monkey C, which is what
 you want if Prettier Monkey C is also installed since both offer to format
 `.mc` files. Prettier Monkey C's optimizer, analysis and other features keep
-working. If you set a different formatter yourself, switch back with:
+working.
+
+Formatting on save is off by default, as for every language in VS Code. Turn it
+on with:
 
 ```jsonc
 "[monkeyc]": {
-  "editor.defaultFormatter": "ssawert.rafiki",
   "editor.formatOnSave": true
 }
 ```
+
+If you set a different formatter yourself, switch back by adding
+`"editor.defaultFormatter": "ssawert.rafiki"` there too.
 
 A file with a syntax error can't be formatted, so formatting does nothing
 until the error is fixed.
 
 ## Fix on save
+
+Fixing on save is off by default. Turn it on with:
 
 ```jsonc
 "[monkeyc]": {
@@ -53,7 +60,8 @@ until the error is fixed.
 ```
 
 Only fixes that keep the code doing the same thing are applied. Unsafe fixes
-are only offered one at a time as quick fixes.
+are only offered one at a time as quick fixes. With formatting on save too, the
+fixes are applied first and the result is formatted.
 
 ## Settings
 
