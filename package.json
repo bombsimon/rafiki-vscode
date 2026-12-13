@@ -1,0 +1,198 @@
+{
+  "name": "rafiki",
+  "displayName": "rafiki",
+  "description": "Formatter and linter for Monkey C, powered by the rafiki language server",
+  "version": "0.1.0",
+  "publisher": "ssawert",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://bombsimon.github.io/monkey-c-rs/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bombsimon/rafiki-vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/bombsimon/rafiki-vscode/issues"
+  },
+  "icon": "resources/icon.png",
+  "galleryBanner": {
+    "color": "#2b2b2b",
+    "theme": "dark"
+  },
+  "categories": [
+    "Formatters",
+    "Linters",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "monkey c",
+    "monkeyc",
+    "garmin",
+    "connect iq",
+    "formatter",
+    "linter"
+  ],
+  "engines": {
+    "vscode": "^1.105.0",
+    "node": ">=22"
+  },
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onLanguage:monkeyc",
+    "workspaceContains:**/rafiki.toml"
+  ],
+  "capabilities": {
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "rafiki reads rafiki.toml and source files from disk."
+    },
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In an untrusted workspace a `rafiki.path` set by the workspace is ignored, so only the downloaded binary or one set in your user settings is run.",
+      "restrictedConfigurations": [
+        "rafiki.path"
+      ]
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "monkeyc",
+        "aliases": [
+          "Monkey C",
+          "monkeyc"
+        ],
+        "extensions": [
+          ".mc"
+        ]
+      },
+      {
+        "id": "toml",
+        "filenames": [
+          "rafiki.toml"
+        ]
+      }
+    ],
+    "configurationDefaults": {
+      "[monkeyc]": {
+        "editor.defaultFormatter": "ssawert.rafiki"
+      }
+    },
+    "configuration": {
+      "title": "rafiki",
+      "properties": {
+        "rafiki.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Path to a `rafiki` binary to use instead of the one the extension downloads. Leave empty to let the extension manage it."
+        },
+        "rafiki.version": {
+          "type": "string",
+          "default": "latest",
+          "scope": "application",
+          "pattern": "^(latest|\\d+\\.\\d+\\.\\d+)$",
+          "patternErrorMessage": "Use `latest` or a release version like `0.4.1`.",
+          "markdownDescription": "Which [rafiki release](https://github.com/bombsimon/monkey-c-rs/releases) to download. `latest` checks for a new release once a day. Ignored when `#rafiki.path#` is set."
+        },
+        "rafiki.config": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "Path to a `rafiki.toml` to use instead of discovering one from the workspace folder. Relative paths are resolved from the workspace folder."
+        },
+        "rafiki.format.lineWidth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null,
+          "minimum": 1,
+          "scope": "resource",
+          "markdownDescription": "Overrides `line-width` from `rafiki.toml`. Leave unset to use the file or the default of 111."
+        },
+        "rafiki.format.alignment": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null,
+          "scope": "resource",
+          "markdownDescription": "Overrides `alignment` from `rafiki.toml`: whether to line up `=>` in dictionaries, `=` in enums and trailing comments. Leave unset to use the file or the default."
+        },
+        "rafiki.format.shortArrayElementWidth": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null,
+          "minimum": 0,
+          "scope": "resource",
+          "markdownDescription": "Overrides `short-array-element-width` from `rafiki.toml`. `0` turns filling short arrays off. Leave unset to use the file or the default."
+        },
+        "rafiki.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "compact",
+            "verbose"
+          ],
+          "default": "off",
+          "scope": "window",
+          "description": "Traces the communication between VS Code and the rafiki language server."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "rafiki.restartServer",
+        "title": "Restart Language Server",
+        "category": "rafiki"
+      },
+      {
+        "command": "rafiki.updateServer",
+        "title": "Check for Language Server Update",
+        "category": "rafiki"
+      },
+      {
+        "command": "rafiki.showOutput",
+        "title": "Show Output",
+        "category": "rafiki"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "dev": "node esbuild.mjs && node scripts/dev.mjs",
+    "package": "vsce package --no-dependencies",
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "node --test \"test/unit/**/*.test.ts\"",
+    "test:integration": "node esbuild.mjs --tests && vscode-test",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.105.0",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "mocha": "^12.0.3",
+    "ovsx": "^1.5.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

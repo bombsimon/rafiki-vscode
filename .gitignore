@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+.vscode-test/
+*.vsix
+.vscode-dev/
+.dev-extensions
+.dev-settings.json
