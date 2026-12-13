@@ -6,3 +6,9 @@ out/
 .vscode-dev/
 .dev-extensions
 .dev-settings.json
+
+# Share how to run and build the extension, but keep personal editor settings out.
+!.vscode/
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
