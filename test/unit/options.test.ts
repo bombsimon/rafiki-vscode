@@ -3,36 +3,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { describe, it } from "node:test";
 
-import { initializationOptions, resolvePath, serverArguments } from "../../src/options.ts";
-
-describe("initializationOptions", () => {
-  it("sends nothing when nothing is set so rafiki.toml applies", () => {
-    assert.deepEqual(
-      initializationOptions(() => null),
-      {},
-    );
-  });
-
-  it("sends only the settings that have a value", () => {
-    const settings: Record<string, unknown> = {
-      "format.lineWidth": 80,
-      "format.alignment": null,
-      "format.shortArrayElementWidth": 0,
-    };
-
-    assert.deepEqual(
-      initializationOptions((key) => settings[key]),
-      { lineWidth: 80, shortArrayElementWidth: 0 },
-    );
-  });
-
-  it("keeps an explicit false", () => {
-    assert.deepEqual(
-      initializationOptions((key) => (key === "format.alignment" ? false : undefined)),
-      { alignment: false },
-    );
-  });
-});
+import { resolvePath, serverArguments } from "../../src/options.ts";
 
 describe("serverArguments", () => {
   it("discovers rafiki.toml without a config setting", () => {

@@ -65,19 +65,18 @@ fixes are applied first and the result is formatted.
 
 ## Settings
 
-| Setting                                | Default  | Description                                                                                      |
-| -------------------------------------- | -------- | ------------------------------------------------------------------------------------------------ |
-| `rafiki.path`                          | `""`     | Run this `rafiki` binary instead of downloading one.                                             |
-| `rafiki.version`                       | `latest` | Release to download, like `0.4.1`. `latest` checks for a new one daily.                          |
-| `rafiki.config`                        | `""`     | Use this `rafiki.toml` instead of discovering one. Relative paths start at the workspace folder. |
-| `rafiki.format.lineWidth`              | unset    | Overrides `line-width` from `rafiki.toml`.                                                       |
-| `rafiki.format.alignment`              | unset    | Overrides `alignment` from `rafiki.toml`.                                                        |
-| `rafiki.format.shortArrayElementWidth` | unset    | Overrides `short-array-element-width` from `rafiki.toml`.                                        |
-| `rafiki.trace.server`                  | `off`    | Log the messages between VS Code and the server to the `rafiki` output.                          |
+| Setting               | Default  | Description                                                                                      |
+| --------------------- | -------- | ------------------------------------------------------------------------------------------------ |
+| `rafiki.path`         | `""`     | Run this `rafiki` binary instead of downloading one.                                             |
+| `rafiki.version`      | `latest` | Release to download, like `0.4.1`. `latest` checks for a new one daily.                          |
+| `rafiki.config`       | `""`     | Use this `rafiki.toml` instead of discovering one. Relative paths start at the workspace folder. |
+| `rafiki.trace.server` | `off`    | Log the messages between VS Code and the server to the `rafiki` output.                          |
 
-Every other setting is read from `rafiki.toml`, so a project formats and lints
-the same from the editor as from the command line. The server restarts by
-itself when `rafiki.toml` or one of these settings changes.
+Formatting and lint settings are only read from `rafiki.toml`, so a project
+formats and lints the same from the editor as from the command line. A
+`rafiki.toml` in your home directory applies to every project without its own.
+The server restarts by itself when `rafiki.toml` or one of these settings
+changes.
 
 ## Commands
 

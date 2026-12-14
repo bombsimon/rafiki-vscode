@@ -101,35 +101,6 @@
           "scope": "resource",
           "markdownDescription": "Path to a `rafiki.toml` to use instead of discovering one from the workspace folder. Relative paths are resolved from the workspace folder."
         },
-        "rafiki.format.lineWidth": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "default": null,
-          "minimum": 1,
-          "scope": "resource",
-          "markdownDescription": "Overrides `line-width` from `rafiki.toml`. Leave unset to use the file or the default of 111."
-        },
-        "rafiki.format.alignment": {
-          "type": [
-            "boolean",
-            "null"
-          ],
-          "default": null,
-          "scope": "resource",
-          "markdownDescription": "Overrides `alignment` from `rafiki.toml`: whether to line up `=>` in dictionaries, `=` in enums and trailing comments. Leave unset to use the file or the default."
-        },
-        "rafiki.format.shortArrayElementWidth": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "default": null,
-          "minimum": 0,
-          "scope": "resource",
-          "markdownDescription": "Overrides `short-array-element-width` from `rafiki.toml`. `0` turns filling short arrays off. Leave unset to use the file or the default."
-        },
         "rafiki.trace.server": {
           "type": "string",
           "enum": [

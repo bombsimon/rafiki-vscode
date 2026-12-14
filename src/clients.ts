@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { LanguageClient, type DocumentSelector } from "vscode-languageclient/node";
 
-import { initializationOptions, serverArguments } from "./options.ts";
+import { serverArguments } from "./options.ts";
 import type { ResolvedBinary } from "./server/binary.ts";
 
 export const LANGUAGE_ID = "monkeyc";
@@ -136,7 +136,6 @@ export class ClientManager implements vscode.Disposable {
         documentSelector,
         ...(folder && { workspaceFolder: folder }),
         outputChannel: this.#log,
-        initializationOptions: initializationOptions((key) => configuration.get(key)),
       },
     );
 
