@@ -73,10 +73,15 @@ fixes are applied first and the result is formatted.
 | `rafiki.trace.server` | `off`    | Log the messages between VS Code and the server to the `rafiki` output.                          |
 
 Formatting and lint settings are only read from `rafiki.toml`, so a project
-formats and lints the same from the editor as from the command line. A
-`rafiki.toml` in your home directory applies to every project without its own.
-The server restarts by itself when `rafiki.toml` or one of these settings
-changes.
+formats and lints the same from the editor as from the command line. The
+server uses the nearest `rafiki.toml` at or above the workspace folder, so one
+in your home directory applies to every project below it that has none of its
+own. Untitled files, and files opened without a folder, use the defaults. To
+use the same file everywhere, point `rafiki.config` at it.
+
+The server restarts by itself when a `rafiki.toml` in the workspace or one of
+these settings changes. After editing a file outside the workspace, run
+**rafiki: Restart Language Server**.
 
 ## Commands
 
