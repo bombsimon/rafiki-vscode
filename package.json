@@ -2,7 +2,7 @@
   "name": "rafiki",
   "displayName": "rafiki",
   "description": "Formatter and linter for Monkey C, powered by the rafiki language server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "ssawert",
   "license": "MIT",
   "type": "module",
