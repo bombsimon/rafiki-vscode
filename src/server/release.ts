@@ -1,4 +1,4 @@
-export const REPOSITORY = "bombsimon/monkey-c-rs";
+export const REPOSITORY = "bombsimon/rafiki";
 
 export type Version = readonly [major: number, minor: number, patch: number];
 

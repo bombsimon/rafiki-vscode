@@ -6,7 +6,7 @@
   "publisher": "ssawert",
   "license": "MIT",
   "type": "module",
-  "homepage": "https://bombsimon.github.io/monkey-c-rs/",
+  "homepage": "https://bombsimon.github.io/rafiki/",
   "repository": {
     "type": "git",
     "url": "https://github.com/bombsimon/rafiki-vscode"
@@ -93,7 +93,7 @@
           "scope": "application",
           "pattern": "^(latest|\\d+\\.\\d+\\.\\d+)$",
           "patternErrorMessage": "Use `latest` or a release version like `0.4.1`.",
-          "markdownDescription": "Which [rafiki release](https://github.com/bombsimon/monkey-c-rs/releases) to download. `latest` checks for a new release once a day. Ignored when `#rafiki.path#` is set."
+          "markdownDescription": "Which [rafiki release](https://github.com/bombsimon/rafiki/releases) to download. `latest` checks for a new release once a day. Ignored when `#rafiki.path#` is set."
         },
         "rafiki.config": {
           "type": "string",

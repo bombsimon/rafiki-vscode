@@ -124,14 +124,14 @@ your own extensions to the window, list their IDs one per line in
 settings on every run, for example to run a local build of `rafiki`:
 
 ```json
-{ "rafiki.path": "~/git/monkey-c-rs/target/release/rafiki" }
+{ "rafiki.path": "~/git/rafiki/target/release/rafiki" }
 ```
 
 Both files are kept out of git.
 
 The integration tests start VS Code with the extension and download the latest
 `rafiki` release. Set `RAFIKI_PATH` to test a local build instead, like
-`RAFIKI_PATH=../monkey-c-rs/target/release/rafiki npm run test:integration`.
+`RAFIKI_PATH=../rafiki/target/release/rafiki npm run test:integration`.
 
 ## Releasing
 
@@ -146,9 +146,9 @@ stored in the repository. Set it up once:
 2. **Open VSX**: create the `ssawert` namespace and add a trusted publisher
    for this repository and `publish.yml` under your account settings.
 
-[configuration]: https://bombsimon.github.io/monkey-c-rs/configuration/
+[configuration]: https://bombsimon.github.io/rafiki/configuration/
 [garmin]: https://marketplace.visualstudio.com/items?itemName=garmin.monkey-c
 [manage]: https://marketplace.visualstudio.com/manage
 [prettier-monkeyc]: https://marketplace.visualstudio.com/items?itemName=markw65.prettier-extension-monkeyc
-[rafiki]: https://bombsimon.github.io/monkey-c-rs/
-[releases]: https://github.com/bombsimon/monkey-c-rs/releases
+[rafiki]: https://bombsimon.github.io/rafiki/
+[releases]: https://github.com/bombsimon/rafiki/releases
