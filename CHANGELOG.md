@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Download `rafiki` from its new repository, `bombsimon/rafiki`.
+
 ## 0.1.1
 
 - New extension icon.
